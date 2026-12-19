@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import NavLinks from "./NavLinks";
+import MobileNav from "./MobileNav";
 
 export default function Header() {
   return (
@@ -20,20 +21,22 @@ export default function Header() {
         <NavLinks />
 
         <div className="flex items-center gap-3 sm:gap-5">
-          <Link
-            href="/login"
-            className="hidden text-sm font-semibold text-[#403936] transition-colors hover:text-[#8E2337] sm:block"
-          >
-            Log in
-          </Link>
+  <Link
+    href="/login"
+    className="hidden text-sm font-semibold text-[#403936] transition-colors hover:text-[#8E2337] sm:block"
+  >
+    Log in
+  </Link>
 
-          <Link
-            href="/register"
-            className="rounded-lg bg-[#8E2337] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#731B2C] hover:shadow-md sm:px-5"
-          >
-            Become a Donor
-          </Link>
-        </div>
+  <Link
+    href="/register"
+    className="rounded-lg bg-[#8E2337] px-2 md:px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#731B2C] hover:shadow-md sm:px-5"
+  >
+    Become a donor
+  </Link>
+
+  <MobileNav />
+</div>
       </nav>
     </header>
   );

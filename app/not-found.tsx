@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[80vh] items-center justify-center bg-[#F7F3EF] px-6 py-16">
+    <main className="flex min-h-[90vh] items-center justify-center bg-[#F7F3EF] px-6 py-16">
       <div className="w-full max-w-xl text-center">
         <Image
           src="/images/logo.png"
@@ -19,13 +19,13 @@ export default function NotFound() {
           Error 404
         </p>
 
-        <h1 className="mt-4 text-5xl font-bold tracking-tight text-[#292321] sm:text-6xl">
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-[#292321] sm:text-6xl">
           Lost your way?
         </h1>
 
         <p className="mx-auto mt-5 max-w-md text-base leading-7 text-[#817670]">
-          The page you're looking for doesn't exist or may have been moved.
-          Let's get you back on the right path.
+          The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+          Let&apos;s get you back on the right path.
         </p>
 
         <Link
@@ -36,7 +36,7 @@ export default function NotFound() {
           Back to homepage
         </Link>
 
-        <p className="mt-12 text-sm font-semibold tracking-tight text-[#A49A94]">
+        <p className="mt-8 text-sm font-semibold tracking-tight text-[#A49A94]">
           RedCircle
         </p>
       </div>
