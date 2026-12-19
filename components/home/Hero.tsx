@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 export default function Hero() {
@@ -7,7 +6,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-[#EBD8D8]/40 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#E9D9C9]/40 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-2 lg:gap-16 lg:px-10">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-12 sm:px-8 md:py-20 lg:grid-cols-2 lg:gap-16 lg:px-10">
         {/* Left content */}
         <div className="max-w-xl">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#E8D5D3] bg-white/70 px-4 py-2">
@@ -17,7 +16,7 @@ export default function Hero() {
             </span>
           </div>
 
-          <h1 className="text-5xl font-bold leading-[1.12] tracking-[-0.045em] text-[#292321] sm:text-6xl lg:text-[68px]">
+          <h1 className="text-4xl font-bold leading-[1.12] tracking-[-0.045em] text-[#292321] sm:text-6xl lg:text-[68px]">
             Your one
             <br />
             donation can

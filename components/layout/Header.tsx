@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import NavLinks from "./NavLinks";
@@ -14,7 +13,7 @@ export default function Header() {
             width={190}
             height={70}
             priority
-            className="h-auto w-[150px] sm:w-[180px]"
+            className="h-auto w-37.5 sm:w-45"
           />
         </Link>
 
@@ -32,7 +31,7 @@ export default function Header() {
             href="/register"
             className="rounded-lg bg-[#8E2337] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#731B2C] hover:shadow-md sm:px-5"
           >
-            Become a donor
+            Become a Donor
           </Link>
         </div>
       </nav>
