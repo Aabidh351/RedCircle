@@ -13,6 +13,7 @@ type DonationRequest = {
   donationDate: string;
   donationTime: string;
   hospitalName: string;
+  status: string;
 };
 
 export default function DonationRequests() {
@@ -54,7 +55,7 @@ export default function DonationRequests() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 text-center">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#8E2337]">
-            Be Someone's Lifeline
+            Be Someone&apos;s Lifeline
           </p>
 
           <h1 className="mt-3 text-3xl font-bold text-[#292524] sm:text-4xl">
@@ -92,9 +93,15 @@ export default function DonationRequests() {
                     {request.bloodGroup}
                   </span>
 
-                  <span className="rounded-full bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-700">
-                    Pending
-                  </span>
+                  <span
+  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+    request.status === "pending"
+      ? "bg-yellow-50 text-yellow-700"
+      : "bg-blue-50 text-blue-700"
+  }`}
+>
+  {request.status === "inprogress" ? "In Progress" : "Pending"}
+</span>
                 </div>
 
                 <h2 className="mt-5 text-lg font-bold text-gray-800">

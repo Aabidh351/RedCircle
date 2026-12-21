@@ -24,6 +24,7 @@ type DonationRequest = {
   requesterEmail: string;
   donorName?: string;
   donorEmail?: string;
+  donorId?: string;
 };
 
 export default function DonationRequestDetails({ id }: { id: string }) {
@@ -36,8 +37,10 @@ export default function DonationRequestDetails({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [donating, setDonating] = useState(false);
   const [showDonateModal, setShowDonateModal] = useState(false);
+  const [reopening, setReopening] = useState(false);
 
   const isOwner = currentUser?.id === request?.requesterId;
+  const isAssignedDonor = currentUser?.id === request?.donorId;
 
   useEffect(() => {
     if (isPending) return;
@@ -121,6 +124,7 @@ export default function DonationRequestDetails({ id }: { id: string }) {
               status: "inprogress",
               donorName: currentUser?.name || "",
               donorEmail: currentUser?.email || "",
+              donorId: currentUser?.id,
             }
           : previous
       );
@@ -134,6 +138,63 @@ export default function DonationRequestDetails({ id }: { id: string }) {
       setDonating(false);
     }
   };
+
+  const handleReopen = async () => {
+  if (
+    !window.confirm(
+      "Reopen this request and make it available to other donors?"
+    )
+  ) {
+    return;
+  }
+
+  try {
+    setDonating(true);
+
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests/${id}/reopen`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to reopen request.");
+      return;
+    }
+
+    setRequest((previous) =>
+      previous
+        ? {
+            ...previous,
+            status: "pending",
+            donorId: undefined,
+            donorName: undefined,
+            donorEmail: undefined,
+          }
+        : previous
+    );
+
+    toast.success(result.message);
+  } catch (error) {
+    console.error("Reopening request failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setDonating(false);
+  }
+};
 
   if (loading || isPending) {
     return (
@@ -267,6 +328,19 @@ export default function DonationRequestDetails({ id }: { id: string }) {
             </button>
           </div>
         )}
+
+        {request.status === "inprogress" &&
+  (isOwner || isAssignedDonor) && (
+    <div className="flex justify-end">
+      <button
+        onClick={handleReopen}
+        disabled={reopening}
+        className="rounded-lg border border-[#8E2337] bg-white px-6 py-3 text-sm font-semibold text-[#8E2337] transition hover:bg-[#8E2337] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {reopening ? "Reopening..." : "Reopen Request"}
+      </button>
+    </div>
+  )}
 
         {request.status === "pending" && isOwner && (
           <div className="flex justify-end">
