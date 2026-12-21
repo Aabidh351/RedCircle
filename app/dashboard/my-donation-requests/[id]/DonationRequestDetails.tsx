@@ -99,6 +99,44 @@ export default function DonationRequestDetails({
     ["Requester Email", request.requesterEmail],
   ];
 
+  const handleDelete = async () => {
+  if (!window.confirm("Are you sure you want to delete this request?")) {
+    return;
+  }
+
+  try {
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to delete request.");
+      return;
+    }
+
+    toast.success("Donation request deleted successfully!");
+    router.push("/dashboard/my-donation-requests");
+  } catch (error) {
+    console.error("Deleting donation request failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  }
+};
+
   return (
     <div className="space-y-7 md:p-10">
       <div>
@@ -152,7 +190,7 @@ export default function DonationRequestDetails({
               <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
                 {label}
               </p>
-              <p className="mt-2 break-words text-sm font-medium text-gray-800">
+              <p className="mt-2 wrap-break-word text-sm font-medium text-gray-800">
                 {value || "Not provided"}
               </p>
             </div>
@@ -170,6 +208,24 @@ export default function DonationRequestDetails({
           </div>
         )}
       </div>
+
+      {request.status === "pending" && (
+  <div className="flex flex-wrap justify-end gap-3">
+    <Link
+      href={`/dashboard/my-donation-requests/${request._id}/edit`}
+      className="inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#741C2D] focus:outline-none focus:ring-2 focus:ring-[#8E2337]/30 focus:ring-offset-2"
+    >
+      Edit Request
+    </Link>
+
+    <button
+      onClick={handleDelete}
+      className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200 focus:ring-offset-2"
+    >
+      Delete Request
+    </button>
+  </div>
+)}
 
       {request.status === "inprogress" && (
         <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-7">

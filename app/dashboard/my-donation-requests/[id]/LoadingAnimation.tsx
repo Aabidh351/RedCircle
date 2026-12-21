@@ -30,7 +30,7 @@ export default function LoadingAnimation() {
       </h2>
 
       <p className="mt-2 text-sm text-[#817670]">
-        Getting your requests...
+        Getting your request...
       </p>
 
       <div className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-[#E8DCD5]">

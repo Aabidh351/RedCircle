@@ -23,6 +23,7 @@ type DonationRequest = {
   createdAt: string;
 };
 
+
 const filters = [
   "all",
   "pending",
@@ -75,6 +76,7 @@ export default function MyDonationRequests() {
     fetchRequests();
   }, []);
 
+
   const filteredRequests =
     activeFilter === "all"
       ? requests
@@ -86,6 +88,17 @@ export default function MyDonationRequests() {
     done: "bg-green-100 text-green-800",
     canceled: "bg-red-100 text-red-800",
   };
+
+
+const formatTime = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  const period = hours >= 12 ? "PM" : "AM";
+  const formattedHours = hours % 12 || 12;
+
+  return `${formattedHours}:${String(minutes).padStart(2, "0")} ${period}`;
+};
+
 
   return (
     <div className="space-y-7">
@@ -142,69 +155,89 @@ export default function MyDonationRequests() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-212.5 text-left text-sm">
-              <thead className="bg-[#F7F3EF] text-gray-600">
-                <tr>
-                  <th className="px-5 py-4 font-semibold">Recipient</th>
-                  <th className="px-5 py-4 font-semibold">Location</th>
-                  <th className="px-5 py-4 font-semibold">Blood Group</th>
-                  <th className="px-5 py-4 font-semibold">Donation Date</th>
-                  <th className="px-5 py-4 font-semibold">Time</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                </tr>
-              </thead>
+          
+<div className="overflow-x-auto">
+  <table className="w-full min-w-212.5 table-fixed text-left text-sm">
+    <colgroup>
+      <col style={{ width: "17%" }} />
+      <col style={{ width: "22%" }} />
+      <col style={{ width: "14%" }} />
+      <col style={{ width: "18%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "17%" }} />
+    </colgroup>
 
-              <tbody className="divide-y divide-gray-100">
-                {filteredRequests.map((request) => (
-                  <tr
-                    key={request._id}
-                    className="transition hover:bg-[#F7F3EF]"
-                  >
-                    <td colSpan={6} className="p-0">
-                      <Link
-                        href={`/dashboard/my-donation-requests/${request._id}`}
-                        className="grid min-w-212.5 grid-cols-[1.2fr_1.3fr_0.8fr_1fr_0.8fr_1fr] items-center"
-                      >
-                        <span className="px-5 py-4 font-medium text-gray-800">
-                          {request.recipientName}
-                        </span>
+    <thead className="bg-[#F7F3EF] text-gray-600">
+      <tr>
+        <th className="px-5 py-4 font-semibold">Recipient</th>
+        <th className="px-5 py-4 font-semibold">Location</th>
+        <th className="px-5 py-4 font-semibold">Blood Group</th>
+        <th className="px-5 py-4 font-semibold">Donation Date</th>
+        <th className="px-5 py-4 font-semibold">Time</th>
+        <th className="px-5 py-4 font-semibold">Status</th>
+      </tr>
+    </thead>
 
-                        <span className="px-5 py-4 text-gray-600">
-                          {request.district}, {request.upazila}
-                        </span>
+    <tbody className="divide-y divide-gray-100">
+      {filteredRequests.map((request) => {
+        const requestUrl = `/dashboard/my-donation-requests/${request._id}`;
 
-                        <span className="px-5 py-4 font-semibold text-[#8E2337]">
-                          {request.bloodGroup}
-                        </span>
+        return (
+          <tr
+            key={request._id}
+            className="transition hover:bg-[#F7F3EF]"
+          >
+            <td className="px-5 py-4 font-medium text-gray-800">
+              <Link href={requestUrl} className="block">
+                {request.recipientName}
+              </Link>
+            </td>
 
-                        <span className="px-5 py-4 text-gray-600">
-                          {request.donationDate}
-                        </span>
+            <td className="px-5 py-4 text-gray-600">
+              <Link href={requestUrl} className="block">
+                {request.district}, {request.upazila}
+              </Link>
+            </td>
 
-                        <span className="px-5 py-4 text-gray-600">
-                          {request.donationTime}
-                        </span>
+            <td className="px-5 py-4 font-semibold text-[#8E2337]">
+              <Link href={requestUrl} className="block">
+                {request.bloodGroup}
+              </Link>
+            </td>
 
-                        <span className="px-5 py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                              statusStyles[request.status] ||
-                              "bg-gray-100 text-gray-700"
-                            }`}
-                          >
-                            {request.status === "inprogress"
-                              ? "In Progress"
-                              : request.status}
-                          </span>
-                        </span>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+            <td className="px-5 py-4 text-gray-600">
+              <Link href={requestUrl} className="block">
+                {request.donationDate}
+              </Link>
+            </td>
+
+            <td className="px-5 py-4 text-gray-600">
+              <Link href={requestUrl} className="block">
+                {formatTime(request.donationTime)}
+              </Link>
+            </td>
+
+            <td className="px-5 py-4">
+              <Link href={requestUrl} className="block">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                    statusStyles[request.status] ||
+                    "bg-gray-100 text-gray-700"
+                  }`}
+                >
+                  {request.status === "inprogress"
+                    ? "In Progress"
+                    : request.status}
+                </span>
+              </Link>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+
         )}
       </div>
 
