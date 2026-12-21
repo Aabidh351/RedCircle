@@ -24,6 +24,7 @@ type DonationRequest = {
   donorName?: string;
   donorEmail?: string;
   createdAt: string;
+  requesterId: string;
 };
 
 export default function DonationRequestDetails({
@@ -36,6 +37,13 @@ export default function DonationRequestDetails({
   const [request, setRequest] = useState<DonationRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusUpdating, setStatusUpdating] = useState(false);
+
+  const [donating, setDonating] = useState(false);
+  const [showDonateModal, setShowDonateModal] = useState(false);
+  const { data: session } = authClient.useSession();
+  const currentUser = session?.user;
+
+  const isOwner = currentUser?.id === request?.requesterId;
 
   useEffect(() => {
     const fetchRequest = async () => {
@@ -189,6 +197,55 @@ const handleStatusUpdate = async (status: "done" | "canceled") => {
   }
 };
 
+const handleDonate = async () => {
+  try {
+    setDonating(true);
+
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests/${id}/donate`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to accept donation request.");
+      return;
+    }
+
+    setRequest((previous) =>
+      previous
+        ? {
+            ...previous,
+            status: "inprogress",
+            donorName: currentUser?.name || "",
+            donorEmail: currentUser?.email || "",
+          }
+        : previous
+    );
+
+    setShowDonateModal(false);
+    toast.success(result.message);
+  } catch (error) {
+    console.error("Accepting donation request failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setDonating(false);
+  }
+};
+
 
   return (
     <div className="space-y-7 md:p-10">
@@ -264,25 +321,36 @@ const handleStatusUpdate = async (status: "done" | "canceled") => {
 
       {request.status === "pending" && (
   <div className="flex flex-wrap justify-end gap-3">
-    <Link
-      href={`/dashboard/my-donation-requests/${request._id}/edit`}
-      className="inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#741C2D] focus:outline-none focus:ring-2 focus:ring-[#8E2337]/30 focus:ring-offset-2"
-    >
-      Edit Request
-    </Link>
+    {isOwner ? (
+      <>
+        <Link
+          href={`/dashboard/my-donation-requests/${request._id}/edit`}
+          className="inline-flex items-center justify-center rounded-lg bg-[#8E2337] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#741C2D]"
+        >
+          Edit Request
+        </Link>
 
-    <button
-      onClick={handleDelete}
-      className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200 focus:ring-offset-2"
-    >
-      Delete Request
-    </button>
+        <button
+          onClick={handleDelete}
+          className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+        >
+          Delete Request
+        </button>
+      </>
+    ) : (
+      <button
+        onClick={() => setShowDonateModal(true)}
+        className="inline-flex items-center justify-center rounded-lg bg-[#8E2337] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#741C2D]"
+      >
+        Donate
+      </button>
+    )}
   </div>
 )}
 
 
 
-{request.status === "inprogress" && (
+{request.status === "inprogress" && isOwner && (
   <div className="flex flex-wrap justify-end gap-3">
     <button
       onClick={() => handleStatusUpdate("done")}
@@ -331,6 +399,59 @@ const handleStatusUpdate = async (status: "done" | "canceled") => {
           </div>
         </div>
       )}
+
+      {showDonateModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <h2 className="text-xl font-bold text-gray-800">
+        Confirm Donation
+      </h2>
+
+      <p className="mt-2 text-sm leading-6 text-gray-500">
+        Are you sure you want to donate blood for this request?
+        Once confirmed, the request status will change to In Progress.
+      </p>
+
+      <div className="mt-5 space-y-3 rounded-lg bg-gray-50 p-4">
+        <div>
+          <p className="text-xs font-medium uppercase text-gray-400">
+            Donor Name
+          </p>
+          <p className="mt-1 text-sm font-semibold text-gray-800">
+            {currentUser?.name || "Not available"}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-xs font-medium uppercase text-gray-400">
+            Donor Email
+          </p>
+          <p className="mt-1 text-sm font-semibold text-gray-800">
+            {currentUser?.email || "Not available"}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 flex justify-end gap-3">
+        <button
+          onClick={() => setShowDonateModal(false)}
+          disabled={donating}
+          className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-60"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={handleDonate}
+          disabled={donating}
+          className="rounded-lg bg-[#8E2337] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#741C2D] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {donating ? "Confirming..." : "Confirm Donation"}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
