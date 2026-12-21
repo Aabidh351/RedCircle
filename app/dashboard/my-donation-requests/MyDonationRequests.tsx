@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+import Link from "next/link";
 
 type DonationRequest = {
   _id: string;
@@ -155,35 +157,48 @@ export default function MyDonationRequests() {
 
               <tbody className="divide-y divide-gray-100">
                 {filteredRequests.map((request) => (
-                  <tr key={request._id} className="hover:bg-gray-50">
-                    <td className="px-5 py-4 font-medium text-gray-800">
-                      {request.recipientName}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {request.district}, {request.upazila}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="font-semibold text-[#8E2337]">
-                        {request.bloodGroup}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {request.donationDate}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {request.donationTime}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                          statusStyles[request.status] ||
-                          "bg-gray-100 text-gray-700"
-                        }`}
+                  <tr
+                    key={request._id}
+                    className="transition hover:bg-[#F7F3EF]"
+                  >
+                    <td colSpan={6} className="p-0">
+                      <Link
+                        href={`/dashboard/my-donation-requests/${request._id}`}
+                        className="grid min-w-212.5 grid-cols-[1.2fr_1.3fr_0.8fr_1fr_0.8fr_1fr] items-center"
                       >
-                        {request.status === "inprogress"
-                          ? "In Progress"
-                          : request.status}
-                      </span>
+                        <span className="px-5 py-4 font-medium text-gray-800">
+                          {request.recipientName}
+                        </span>
+
+                        <span className="px-5 py-4 text-gray-600">
+                          {request.district}, {request.upazila}
+                        </span>
+
+                        <span className="px-5 py-4 font-semibold text-[#8E2337]">
+                          {request.bloodGroup}
+                        </span>
+
+                        <span className="px-5 py-4 text-gray-600">
+                          {request.donationDate}
+                        </span>
+
+                        <span className="px-5 py-4 text-gray-600">
+                          {request.donationTime}
+                        </span>
+
+                        <span className="px-5 py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                              statusStyles[request.status] ||
+                              "bg-gray-100 text-gray-700"
+                            }`}
+                          >
+                            {request.status === "inprogress"
+                              ? "In Progress"
+                              : request.status}
+                          </span>
+                        </span>
+                      </Link>
                     </td>
                   </tr>
                 ))}
