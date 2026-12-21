@@ -1,3 +1,7 @@
+import DashboardContent from "./DashboardContent";
+
+export const instant = false;
+
 export default function DashboardPage() {
-  return <h1>Welcome to RedCircle Dashboard</h1>;
+  return <DashboardContent />;
 }

@@ -1,51 +1,60 @@
-
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
-  const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const router = useRouter();
 
-    if (!email.trim() || !password) {
-      toast.error("Please enter your email and password.");
+  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  if (!email.trim() || !password) {
+    toast.error("Please enter your email and password.");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const { error } = await authClient.signIn.email({
+      email: email.trim(),
+      password,
+    });
+
+    if (error) {
+      toast.error(error.message || "Login failed.");
       return;
     }
 
-    try {
-      setLoading(true);
+    // Verify that the session is available.
+    const { data: session, error: sessionError } =
+      await authClient.getSession();
 
-      const { error } = await authClient.signIn.email({
-        email: email.trim(),
-        password,
-      });
-
-      if (error) {
-        toast.error(error.message || "Login failed.");
-        return;
-      }
-
-      toast.success("Welcome back!");
-      router.replace("/dashboard");
-      router.refresh();
-    } catch (error) {
-      console.error("Login error:", error);
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
+    if (sessionError || !session) {
+      toast.error("Login succeeded, but the session could not be loaded.");
+      console.error("Session error:", sessionError);
+      return;
     }
-  };
 
+    toast.success("Welcome back!");
+
+    router.replace("/dashboard");
+    router.refresh();
+  } catch (error) {
+    console.error("Login error:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <form onSubmit={handleLogin} className="mt-8 space-y-5">
       {/* Email */}

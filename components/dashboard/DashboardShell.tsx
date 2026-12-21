@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -86,7 +85,8 @@ export default function DashboardShell({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(18rem,85vw)] flex-col bg-[#35121B] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-10 lg:h-screen lg:w-72 lg:shrink-0 lg:translate-x-0 ${
+      style={{ height: "stretch" }}
+        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex-col bg-[#35121B] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-10 lg:h-screen lg:w-72 lg:shrink-0 lg:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -137,7 +137,7 @@ export default function DashboardShell({
         </div>
 
         {/* User Section */}
-        <div className="shrink-0 border-t border-white/10 p-4">
+        <div className="shrink-0 border-t border-white/10 p-4 md:mt-65">
           <Link
             href="/dashboard/profile"
             onClick={closeMenu}
@@ -170,7 +170,7 @@ export default function DashboardShell({
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
+            className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
           >
             <span className="text-lg">↪</span>
             Log out
@@ -210,7 +210,7 @@ export default function DashboardShell({
         </header>
 
         {/* Page Content */}
-        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 px-4 py-5 sm:px-6 sm:py-6 lg:px-6 lg:py-8">
           {children}
         </main>
       </div>
