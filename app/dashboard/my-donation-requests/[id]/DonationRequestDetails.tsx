@@ -35,6 +35,7 @@ export default function DonationRequestDetails({
 
   const [request, setRequest] = useState<DonationRequest | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusUpdating, setStatusUpdating] = useState(false);
 
   useEffect(() => {
     const fetchRequest = async () => {
@@ -137,6 +138,58 @@ export default function DonationRequestDetails({
   }
 };
 
+
+const handleStatusUpdate = async (status: "done" | "canceled") => {
+  const message =
+    status === "done"
+      ? "Are you sure you want to mark this request as completed?"
+      : "Are you sure you want to cancel this request?";
+
+  if (!window.confirm(message)) return;
+
+  try {
+    setStatusUpdating(true);
+
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests/${id}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.token}`,
+        },
+        body: JSON.stringify({ status }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to update request status.");
+      return;
+    }
+
+    setRequest((previous) =>
+      previous ? { ...previous, status } : previous
+    );
+
+    toast.success(result.message);
+  } catch (error) {
+    console.error("Updating request status failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setStatusUpdating(false);
+  }
+};
+
+
   return (
     <div className="space-y-7 md:p-10">
       <div>
@@ -226,6 +279,30 @@ export default function DonationRequestDetails({
     </button>
   </div>
 )}
+
+
+
+{request.status === "inprogress" && (
+  <div className="flex flex-wrap justify-end gap-3">
+    <button
+      onClick={() => handleStatusUpdate("done")}
+      disabled={statusUpdating}
+      className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {statusUpdating ? "Updating..." : "Mark as Done"}
+    </button>
+
+    <button
+      onClick={() => handleStatusUpdate("canceled")}
+      disabled={statusUpdating}
+      className="rounded-lg border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      Cancel Request
+    </button>
+  </div>
+)}
+
+
 
       {request.status === "inprogress" && (
         <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-7">
