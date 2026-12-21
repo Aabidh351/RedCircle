@@ -1,4 +1,4 @@
-export default function Loading() {
+export default function LoadingAnimation() {
   return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F7F3EF] px-6">
       <div className="relative flex h-16 w-16 items-center justify-center">
