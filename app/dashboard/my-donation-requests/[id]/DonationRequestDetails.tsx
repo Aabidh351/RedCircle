@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -25,10 +26,12 @@ type DonationRequest = {
   createdAt: string;
 };
 
-export default function DonationRequestDetails() {
-  const params = useParams();
+export default function DonationRequestDetails({
+  id,
+}: {
+  id: string;
+}) {
   const router = useRouter();
-  const id = params.id as string;
 
   const [request, setRequest] = useState<DonationRequest | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,41 +103,41 @@ export default function DonationRequestDetails() {
     <div className="space-y-7 md:p-10">
       <div>
         <Link
-        href="/dashboard/my-donation-requests"
-        className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#8E2337]"
-      >
+          href="/dashboard/my-donation-requests"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#8E2337]"
+        >
           ← Back to My Requests
         </Link>
 
         <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#8E2337]">
-            Donor Dashboard
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#292524] sm:text-3xl">
-            Donation Request Details
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            View the complete information about this donation request.
-          </p>
-        </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#8E2337]">
+              Donor Dashboard
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#292524] sm:text-3xl">
+              Donation Request Details
+            </h1>
+            <p className="mt-2 text-sm text-gray-500">
+              View the complete information about this donation request.
+            </p>
+          </div>
 
           <span
-          className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold capitalize ${
-            request.status === "pending"
-              ? "bg-yellow-50 text-yellow-700"
-              : request.status === "inprogress"
-                ? "bg-blue-50 text-blue-700"
-                : request.status === "done"
-                  ? "bg-green-50 text-green-700"
-                  : "bg-red-50 text-red-700"
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-current" />
-          {request.status === "inprogress"
-            ? "In Progress"
-            : request.status}
-        </span>
+            className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold capitalize ${
+              request.status === "pending"
+                ? "bg-yellow-50 text-yellow-700"
+                : request.status === "inprogress"
+                  ? "bg-blue-50 text-blue-700"
+                  : request.status === "done"
+                    ? "bg-green-50 text-green-700"
+                    : "bg-red-50 text-red-700"
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full bg-current" />
+            {request.status === "inprogress"
+              ? "In Progress"
+              : request.status}
+          </span>
         </div>
       </div>
 
