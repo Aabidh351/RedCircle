@@ -1,7 +1,7 @@
 
 import { Suspense } from "react";
 import DonationRequestDetails from "./DonationRequestDetails";
-import LoadingAnimation from "./loading";
+import LoadingAnimation from "./LoadingAnimation";
 
 export const instant = false;
 
