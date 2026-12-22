@@ -77,7 +77,7 @@ export default function Chatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {isOpen && (
-        <div className="mb-4 flex h-112.5 w-85 flex-col overflow-hidden rounded-2xl border border-[#EDE4DF] bg-white shadow-2xl sm:w-[380px]">
+        <div className="mb-4 flex h-112.5 w-85 flex-col overflow-hidden rounded-2xl border border-[#EDE4DF] bg-white shadow-2xl sm:w-95">
           <div className="flex items-center justify-between bg-[#8E2337] px-5 py-4 text-white">
             <div>
               <h3 className="font-bold">RedCircle Assistant</h3>
@@ -130,6 +130,7 @@ export default function Chatbot() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Ask about blood donation..."
+              maxLength={2000}
               className="min-w-0 flex-1 rounded-xl border border-[#EDE4DF] px-3 py-2 text-sm outline-none focus:border-[#8E2337]"
             />
 
