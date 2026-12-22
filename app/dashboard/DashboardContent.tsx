@@ -1,27 +1,101 @@
-import Link from "next/link";
 
-const stats = [
-  {
-    label: "Total Requests",
-    value: "0",
-    description: "Your donation requests",
-    icon: "♡",
-  },
-  {
-    label: "Pending",
-    value: "0",
-    description: "Waiting for a donor",
-    icon: "◷",
-  },
-  {
-    label: "Completed",
-    value: "0",
-    description: "Lives you've helped",
-    icon: "✓",
-  },
-];
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+
+type DonationRequest = {
+  _id: string;
+  recipientName: string;
+  bloodGroup: string;
+  district: string;
+  upazila: string;
+  donationDate: string;
+  donationTime: string;
+  status: "pending" | "inprogress" | "done" | "canceled";
+  createdAt?: string;
+};
 
 export default function DashboardContent() {
+  const [requests, setRequests] = useState<DonationRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const { data, error } = await authClient.token();
+
+        if (error || !data?.token) {
+          toast.error("Authentication failed. Please log in again.");
+          return;
+        }
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests/my-requests`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          toast.error(result.message || "Failed to load donation requests.");
+          return;
+        }
+
+        setRequests(result.requests || []);
+      } catch (error) {
+        console.error("Fetching donation requests failed:", error);
+        toast.error("Failed to load donation requests.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRequests();
+  }, []);
+
+  const stats = [
+    {
+      label: "Total Requests",
+      value: requests.length,
+      description: "Your donation requests",
+      icon: "♡",
+    },
+    {
+      label: "Pending",
+      value: requests.filter((request) => request.status === "pending").length,
+      description: "Waiting for a donor",
+      icon: "◷",
+    },
+    {
+      label: "Completed",
+      value: requests.filter((request) => request.status === "done").length,
+      description: "Lives you've helped",
+      icon: "✓",
+    },
+  ];
+
+  const recentRequests = [...requests]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || b.donationDate).getTime() -
+        new Date(a.createdAt || a.donationDate).getTime()
+    )
+    .slice(0, 3);
+
+  const statusStyles: Record<string, string> = {
+    pending: "bg-amber-50 text-amber-700",
+    inprogress: "bg-blue-50 text-blue-700",
+    done: "bg-green-50 text-green-700",
+    canceled: "bg-gray-100 text-gray-600",
+  };
+
   return (
     <div className="space-y-8">
       {/* Welcome Section */}
@@ -64,7 +138,7 @@ export default function DashboardContent() {
                 </p>
 
                 <h3 className="mt-3 text-3xl font-bold text-[#35272A]">
-                  {stat.value}
+                  {loading ? "—" : stat.value}
                 </h3>
 
                 <p className="mt-2 text-xs text-[#A99D98]">
@@ -101,27 +175,73 @@ export default function DashboardContent() {
           </Link>
         </div>
 
-        <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F7E9EC] text-3xl text-[#8E2337]">
-            ♡
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#8E2337]/20 border-t-[#8E2337]" />
           </div>
+        ) : recentRequests.length === 0 ? (
+          <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F7E9EC] text-3xl text-[#8E2337]">
+              ♡
+            </div>
 
-          <h4 className="mt-5 text-lg font-bold text-[#35272A]">
-            No donation requests yet
-          </h4>
+            <h4 className="mt-5 text-lg font-bold text-[#35272A]">
+              No donation requests yet
+            </h4>
 
-          <p className="mt-2 max-w-sm text-sm leading-6 text-[#8C7E79]">
-            You haven't created any donation requests. When you do,
-            they'll appear here.
-          </p>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-[#8C7E79]">
+              You haven't created any donation requests. When you do,
+              they'll appear here.
+            </p>
 
-          <Link
-            href="/dashboard/create-donation-request"
-            className="mt-6 rounded-xl border border-[#8E2337] px-5 py-2.5 text-sm font-semibold text-[#8E2337] transition hover:bg-[#8E2337] hover:text-white"
-          >
-            Create Your First Request
-          </Link>
-        </div>
+            <Link
+              href="/dashboard/create-donation-request"
+              className="mt-6 rounded-xl border border-[#8E2337] px-5 py-2.5 text-sm font-semibold text-[#8E2337] transition hover:bg-[#8E2337] hover:text-white"
+            >
+              Create Your First Request
+            </Link>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#F0EAE6]">
+            {recentRequests.map((request) => (
+              <Link
+                key={request._id}
+                href={`/dashboard/my-donation-requests/${request._id}`}
+                className="flex flex-col gap-4 px-5 py-5 transition hover:bg-[#FDFBF8] sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F7E9EC] text-lg font-bold text-[#8E2337]">
+                    {request.bloodGroup}
+                  </div>
+
+                  <div>
+                    <h4 className="font-bold text-[#35272A]">
+                      {request.recipientName}
+                    </h4>
+
+                    <p className="mt-1 text-sm text-[#8C7E79]">
+                      {request.upazila}, {request.district}
+                    </p>
+
+                    <p className="mt-1 text-xs text-[#A99D98]">
+                      {request.donationDate} · {request.donationTime}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
+                    statusStyles[request.status] || "bg-gray-100 text-gray-600"
+                  }`}
+                >
+                  {request.status === "inprogress"
+                    ? "In Progress"
+                    : request.status}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Helpful Reminder */}

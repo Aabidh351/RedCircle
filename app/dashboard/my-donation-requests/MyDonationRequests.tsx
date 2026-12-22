@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -36,6 +35,9 @@ export default function MyDonationRequests() {
   const [requests, setRequests] = useState<DonationRequest[]>([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const requestsPerPage = 5;
 
   useEffect(() => {
     const fetchRequests = async () => {
@@ -82,6 +84,15 @@ export default function MyDonationRequests() {
       ? requests
       : requests.filter((request) => request.status === activeFilter);
 
+      const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
+
+const startIndex = (currentPage - 1) * requestsPerPage;
+
+const paginatedRequests = filteredRequests.slice(
+  startIndex,
+  startIndex + requestsPerPage
+);
+
   const statusStyles: Record<string, string> = {
     pending: "bg-yellow-100 text-yellow-800",
     inprogress: "bg-blue-100 text-blue-800",
@@ -124,7 +135,10 @@ const formatTime = (time: string) => {
           return (
             <button
               key={filter}
-              onClick={() => setActiveFilter(filter)}
+              onClick={() => {
+              setActiveFilter(filter);
+              setCurrentPage(1);
+            }}
               className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition ${
                 activeFilter === filter
                   ? "bg-[#8E2337] text-white"
@@ -179,7 +193,7 @@ const formatTime = (time: string) => {
     </thead>
 
     <tbody className="divide-y divide-gray-100">
-      {filteredRequests.map((request) => {
+      {paginatedRequests.map((request) => {
         const requestUrl = `/dashboard/my-donation-requests/${request._id}`;
 
         return (
@@ -239,11 +253,52 @@ const formatTime = (time: string) => {
 </div>
 
         )}
-      </div>
+            </div>
 
-      <p className="text-sm text-gray-500">
-        Showing {filteredRequests.length} of {requests.length} requests.
-      </p>
+      {/* Pagination */}
+      {!loading && filteredRequests.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p className="text-sm text-gray-500">
+            Showing {startIndex + 1}–
+            {Math.min(startIndex + requestsPerPage, filteredRequests.length)}
+            {" "}of {filteredRequests.length} requests
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage((previous) => previous - 1)}
+              disabled={currentPage === 1}
+              className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-[#8E2337] hover:text-[#8E2337] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`h-9 w-9 rounded-lg text-sm font-semibold transition ${
+                    currentPage === page
+                      ? "bg-[#8E2337] text-white"
+                      : "border border-gray-200 bg-white text-gray-600 hover:border-[#8E2337] hover:text-[#8E2337]"
+                  }`}
+                >
+                  {page}
+                </button>
+              )
+            )}
+
+            <button
+              onClick={() => setCurrentPage((previous) => previous + 1)}
+              disabled={currentPage === totalPages}
+              className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-[#8E2337] hover:text-[#8E2337] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
