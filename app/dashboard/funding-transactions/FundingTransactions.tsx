@@ -21,6 +21,9 @@ export default function FundingTransactions() {
   const [fundings, setFundings] = useState<Funding[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
+
   const fetchFundings = useCallback(async () => {
     try {
       const { data, error } = await authClient.token();
@@ -60,6 +63,7 @@ export default function FundingTransactions() {
     }
   }, []);
 
+
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchFundings();
@@ -67,6 +71,7 @@ export default function FundingTransactions() {
 
     return () => clearTimeout(timer);
   }, [fetchFundings]);
+
 
   const formatDate = (date?: string) => {
     if (!date) return "—";
@@ -96,6 +101,12 @@ export default function FundingTransactions() {
   const totalSuccessful = fundings
     .filter((funding) => funding.status === "success")
     .reduce((total, funding) => total + Number(funding.amount), 0);
+
+  const totalPages = Math.ceil(fundings.length / ITEMS_PER_PAGE);
+  const currentFundings = fundings.slice(
+  (currentPage - 1) * ITEMS_PER_PAGE,
+  currentPage * ITEMS_PER_PAGE
+    );
 
   return (
     <div className="space-y-8">
@@ -153,7 +164,7 @@ export default function FundingTransactions() {
               </thead>
 
               <tbody className="divide-y divide-[#F0EAE6]">
-                {fundings.map((funding) => (
+                {currentFundings.map((funding) => (
                   <tr
                     key={funding._id}
                     className="transition hover:bg-[#FDFBF8]"
@@ -196,9 +207,42 @@ export default function FundingTransactions() {
         )}
       </section>
 
+      {!loading && fundings.length > ITEMS_PER_PAGE && (
+  <div className="flex flex-wrap items-center justify-between gap-4">
+    <p className="text-sm text-[#8C7E79]">
+      Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+      {Math.min(currentPage * ITEMS_PER_PAGE, fundings.length)} of{" "}
+      {fundings.length} transactions
+    </p>
+
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => setCurrentPage((prev) => prev - 1)}
+        disabled={currentPage === 1}
+        className="rounded-lg border border-[#EDE4DF] bg-white px-4 py-2 text-sm font-semibold text-[#625B57] transition hover:bg-[#F7F3EF] disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Previous
+      </button>
+
+      <span className="px-2 text-sm font-medium text-[#625B57]">
+        {currentPage} / {totalPages}
+      </span>
+
+      <button
+        onClick={() => setCurrentPage((prev) => prev + 1)}
+        disabled={currentPage === totalPages}
+        className="rounded-lg border border-[#EDE4DF] bg-white px-4 py-2 text-sm font-semibold text-[#625B57] transition hover:bg-[#F7F3EF] disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+)}
+
       <p className="text-xs text-[#A99D98]">
-        Showing {fundings.length} transactions.
-      </p>
+  Showing {currentFundings.length} transactions on this page.
+  Total: {fundings.length}.
+</p>
     </div>
   );
 }
