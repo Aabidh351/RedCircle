@@ -5,6 +5,7 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 import AdminDashboard from "./AdminDashboard";
+import VolunteerDashboard from "./VolunteerDashboard";
 
 type DonationRequest = {
   _id: string;
@@ -28,7 +29,9 @@ export default function DashboardContent() {
   )?.role;
 
   useEffect(() => {
-    const fetchRequests = async () => {
+  if (!session?.user || role !== "donor") return;
+
+  const fetchRequests = async () => {
       try {
         const { data, error } = await authClient.token();
 
@@ -63,7 +66,7 @@ export default function DashboardContent() {
     };
 
     fetchRequests();
-  }, []);
+  }, [role, session?.user]);
 
   const stats = [
     {
@@ -103,6 +106,9 @@ export default function DashboardContent() {
 
   if (role === "admin") {
   return <AdminDashboard />;
+}
+  if (role === "volunteer") {
+  return <VolunteerDashboard />;
 }
 
   return (
