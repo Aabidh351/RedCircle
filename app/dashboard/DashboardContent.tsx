@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+import AdminDashboard from "./AdminDashboard";
 
 type DonationRequest = {
   _id: string;
@@ -21,6 +21,11 @@ type DonationRequest = {
 export default function DashboardContent() {
   const [requests, setRequests] = useState<DonationRequest[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const { data: session } = authClient.useSession();
+  const role = (
+    session?.user as { role?: string } | undefined
+  )?.role;
 
   useEffect(() => {
     const fetchRequests = async () => {
@@ -95,6 +100,10 @@ export default function DashboardContent() {
     done: "bg-green-50 text-green-700",
     canceled: "bg-gray-100 text-gray-600",
   };
+
+  if (role === "admin") {
+  return <AdminDashboard />;
+}
 
   return (
     <div className="space-y-8">
@@ -190,8 +199,8 @@ export default function DashboardContent() {
             </h4>
 
             <p className="mt-2 max-w-sm text-sm leading-6 text-[#8C7E79]">
-              You haven't created any donation requests. When you do,
-              they'll appear here.
+              You haven&apos;t created any donation requests. When you do,
+              they&apos;ll appear here.
             </p>
 
             <Link
