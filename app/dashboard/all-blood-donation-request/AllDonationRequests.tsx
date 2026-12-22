@@ -304,20 +304,47 @@ export default function AllDonationRequests() {
                       </Link>
 
                       <select
-                        value={request.status}
-                        onChange={(e) =>
-                          updateRequestStatus(
-                            request._id,
-                            e.target.value as DonationRequest["status"]
-                          )
-                        }
-                        className="rounded-lg border border-[#E9DFDA] bg-white px-2 py-2 text-xs font-semibold text-[#35272A] outline-none focus:border-[#8E2337]"
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="inprogress">In Progress</option>
-                        <option value="done">Done</option>
-                        <option value="canceled">Canceled</option>
-                      </select>
+  value={request.status}
+  onChange={(e) =>
+    updateRequestStatus(
+      request._id,
+      e.target.value as DonationRequest["status"]
+    )
+  }
+  className="rounded-lg border border-[#E9DFDA] bg-white px-2 py-2 text-xs font-semibold text-[#35272A] outline-none focus:border-[#8E2337]"
+>
+  {isAdmin ? (
+    <>
+      <option value="pending">Pending</option>
+      <option value="inprogress">In Progress</option>
+      <option value="done">Done</option>
+      <option value="canceled">Canceled</option>
+    </>
+  ) : (
+    <>
+      {request.status === "pending" && (
+        <>
+          <option value="pending">Pending</option>
+          <option value="inprogress">In Progress</option>
+        </>
+      )}
+
+      {request.status === "inprogress" && (
+        <>
+          <option value="inprogress">In Progress</option>
+          <option value="done">Done</option>
+        </>
+      )}
+
+      {request.status === "done" && (
+        <>
+          <option value="done">Done</option>
+          <option value="inprogress">In Progress</option>
+        </>
+      )}
+    </>
+  )}
+</select>
 
                       {isAdmin && (
                         <button
