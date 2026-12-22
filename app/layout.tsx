@@ -1,4 +1,4 @@
-
+import Chatbot from "@/components/Chatbot";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
@@ -33,6 +33,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <Toaster position="top-right" richColors />
+        <Chatbot />
         </body>
     </html>
   );
