@@ -20,11 +20,12 @@ const navigation = {
     { label: "My Profile", href: "/dashboard/profile", icon: "♙" },
   ],
   admin: [
-    { label: "Overview", href: "/dashboard", icon: "▦" },
-    { label: "All Users", href: "/dashboard/all-users", icon: "♙" },
-    { label: "All Requests", href: "/dashboard/all-blood-donation-request", icon: "♡" },
-    { label: "My Profile", href: "/dashboard/profile", icon: "⚙" },
-  ],
+  { label: "Overview", href: "/dashboard", icon: "▦" },
+  { label: "All Users", href: "/dashboard/all-users", icon: "♙" },
+  { label: "All Requests", href: "/dashboard/all-blood-donation-request", icon: "♡" },
+  { label: "Funding Transactions", href: "/dashboard/funding-transactions", icon: "৳" },
+  { label: "My Profile", href: "/dashboard/profile", icon: "⚙" },
+],
 };
 
 export default function DashboardShell({

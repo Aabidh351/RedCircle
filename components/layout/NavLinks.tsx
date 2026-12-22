@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -12,9 +13,15 @@ const navLinks = [
 export default function NavLinks() {
   const pathname = usePathname();
 
+  const { data: session } = authClient.useSession();
+  const isLoggedIn = !!session?.user;
+
   return (
     <div className="hidden items-center gap-2 rounded-full border border-[#EDE5DF] bg-white/70 p-1.5 md:flex">
-      {navLinks.map((link) => {
+      {[
+          ...navLinks,
+          ...(isLoggedIn ? [{ label: "Funding", href: "/funding" }] : []),
+        ].map((link) => {
         const isActive = pathname === link.href;
 
         return (
