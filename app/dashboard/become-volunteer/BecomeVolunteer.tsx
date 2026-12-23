@@ -12,10 +12,15 @@ export default function BecomeVolunteer() {
   const [experience, setExperience] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [isEditing, setIsEditing] = useState(false);
+
   const [application, setApplication] = useState<{
+  _id: string;
   status: "pending" | "rejected";
+  reason: string;
+  experience: string;
   createdAt: string;
-  } | null>(null);
+} | null>(null);
   
   const [checkingApplication, setCheckingApplication] = useState(true);
 
@@ -39,6 +44,8 @@ export default function BecomeVolunteer() {
 
       if (response.ok && result.application) {
         setApplication(result.application);
+        setReason(result.application.reason || "");
+        setExperience(result.application.experience || "");
       }
     } catch (error) {
       console.error("Failed to check application:", error);
@@ -98,6 +105,110 @@ export default function BecomeVolunteer() {
     }
   };
 
+  const handleUpdate = async (e: React.SubmitEvent) => {
+  e.preventDefault();
+
+  if (!reason.trim()) {
+    toast.error("Please provide a reason for applying.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/volunteers/my-application`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.token}`,
+        },
+        body: JSON.stringify({ reason, experience }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to update application.");
+      return;
+    }
+
+    toast.success(result.message);
+
+    setApplication((prev) =>
+  prev
+    ? {
+        ...prev,
+        status: "pending",
+        reason: reason.trim(),
+        experience: experience.trim(),
+      }
+    : prev
+);
+    setIsEditing(false);
+  } catch (error) {
+    console.error("Volunteer application update failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleDelete = async () => {
+  if (!window.confirm("Are you sure you want to delete your volunteer application?")) {
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const { data, error } = await authClient.token();
+
+    if (error || !data?.token) {
+      toast.error("Authentication failed. Please log in again.");
+      return;
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/volunteers/my-application`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.message || "Failed to delete application.");
+      return;
+    }
+
+    toast.success(result.message);
+
+    setApplication(null);
+    setReason("");
+    setExperience("");
+    setIsEditing(false);
+  } catch (error) {
+    console.error("Delete volunteer application failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
   return (
     <div className="mx-auto max-w-2xl space-y-7">
       <div>
@@ -118,7 +229,7 @@ export default function BecomeVolunteer() {
   <div className="flex min-h-40 items-center justify-center">
     <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#8E2337]/20 border-t-[#8E2337]" />
   </div>
-) : application?.status === "pending" ? (
+) : application?.status === "pending" && !isEditing ? (
   <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-6">
     <h2 className="text-lg font-semibold text-yellow-800">
       Application Under Review
@@ -127,6 +238,13 @@ export default function BecomeVolunteer() {
       Your volunteer application has been submitted successfully.
       An administrator will review it soon.
     </p>
+    <button
+  type="button"
+  onClick={() => setIsEditing(true)}
+  className="mt-4 rounded-lg bg-[#8E2337] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#721C2D]"
+>
+  Edit Application
+</button>
   </div>
 ) : (
   <>
@@ -138,12 +256,20 @@ export default function BecomeVolunteer() {
         <p className="mt-1 text-sm text-red-700">
           You can submit a new application if you wish.
         </p>
+        <button
+  type="button"
+  onClick={handleDelete}
+  disabled={loading}
+  className="mt-4 rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+>
+  {loading ? "Deleting..." : "Delete Application"}
+</button>
       </div>
     )}
 
 
       <form
-        onSubmit={handleSubmit}
+        onSubmit={application ? handleUpdate : handleSubmit}
         className="space-y-6 rounded-xl border border-gray-200 bg-white p-6"
       >
         <div>
@@ -182,10 +308,37 @@ export default function BecomeVolunteer() {
           disabled={loading}
           className="w-full rounded-lg bg-[#8E2337] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#721C2D] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? "Submitting..." : "Submit Application"}
+          {loading
+  ? "Saving..."
+  : application
+    ? "Update Application"
+    : "Submit Application"}
         </button>
+        {application && (
+  <button
+    type="button"
+    onClick={() => {
+      setIsEditing(false);
+      setReason(application.reason);
+      setExperience(application.experience);
+    }}
+    disabled={loading}
+    className="w-full rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+  >
+    Cancel Editing
+  </button>
+)}
+        {application && (
+  <button
+    type="button"
+    onClick={handleDelete}
+    disabled={loading}
+    className="mt-4 rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+  >
+    {loading ? "Deleting..." : "Delete Application"}
+  </button>
+)}
       </form>
-      {/* Keep your existing form here */}
   </>
 )}
     </div>
