@@ -20,6 +20,7 @@ export default function AllUsers() {
   const [filter, setFilter] = useState("all");
 
   const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({});
+  const [currentUserId, setCurrentUserId] = useState("");
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -49,6 +50,7 @@ export default function AllUsers() {
       }
 
       setUsers(result.users || []);
+      setCurrentUserId(result.currentUserId);
     } catch (error) {
       console.error("Fetching users failed:", error);
       toast.error("Failed to fetch users.");
@@ -56,6 +58,35 @@ export default function AllUsers() {
       setLoading(false);
     }
   }, [filter]);
+
+  useEffect(() => {
+  const getCurrentUser = async () => {
+    try {
+      const { data } = await authClient.token();
+
+      if (data?.token) {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-session`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (response.ok && result?.user?.id) {
+          setCurrentUserId(result.user.id);
+        }
+      }
+    } catch (error) {
+      console.error("Fetching current user failed:", error);
+    }
+  };
+
+  getCurrentUser();
+}, []);
 
   useEffect(() => {
   const timer = setTimeout(() => {
@@ -187,7 +218,7 @@ export default function AllUsers() {
         ) : (
           
 <div className="overflow-x-auto">
-  <table className="w-full min-w-[850px] text-left">
+  <table className="w-full min-w-212.5 text-left">
     <thead className="bg-[#FDFBF8] text-xs uppercase tracking-wide text-[#8C7E79]">
       <tr>
         <th className="px-5 py-4">User</th>
@@ -232,7 +263,7 @@ export default function AllUsers() {
                   [user._id]: e.target.value,
                 }))
               }
-              disabled={user.role === "admin"}
+              disabled={user._id === currentUserId}
               className="rounded-lg border border-[#E9DFDA] bg-white px-3 py-2 text-sm font-medium text-[#35272A] outline-none transition focus:border-[#8E2337] focus:ring-2 focus:ring-[#8E2337]/10 disabled:cursor-not-allowed disabled:bg-[#F7F3EF] disabled:opacity-60"
             >
               <option value="donor">Donor</option>
