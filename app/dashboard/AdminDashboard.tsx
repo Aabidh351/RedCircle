@@ -8,12 +8,14 @@ import { toast } from "sonner";
 type AdminStats = {
   totalDonors: number;
   totalRequests: number;
+  totalFunding: number;
 };
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<AdminStats>({
     totalDonors: 0,
     totalRequests: 0,
+    totalFunding: 0,
   });
 
   const [loading, setLoading] = useState(true);
@@ -45,6 +47,25 @@ export default function AdminDashboard() {
         }
 
         setStats(result.stats);
+        const fundingResponse = await fetch(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/funding/admin/stats`,
+  {
+    headers: {
+      Authorization: `Bearer ${data.token}`,
+    },
+  }
+);
+
+const fundingResult = await fundingResponse.json();
+
+if (fundingResponse.ok) {
+  setStats((prev) => ({
+    ...prev,
+    totalFunding: fundingResult.totalFunding || 0,
+  }));
+} else {
+  toast.error(fundingResult.message || "Failed to load funding statistics.");
+}
       } catch (error) {
         console.error("Fetching admin statistics failed:", error);
         toast.error("Failed to load dashboard statistics.");
@@ -65,8 +86,8 @@ export default function AdminDashboard() {
     },
     {
       label: "Total Funding",
-      value: "Coming Soon",
-      description: "SSLCommerz integration pending",
+      value: `৳${(stats.totalFunding ?? 0).toLocaleString("en-BD")}`,
+      description: "Successful funding payments",
       icon: "৳",
     },
     {
