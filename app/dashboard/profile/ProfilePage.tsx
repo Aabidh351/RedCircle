@@ -13,6 +13,8 @@ type Profile = {
   district: string;
   upazila: string;
   role: string;
+  phone: string;
+  sharePhone: boolean;
 };
 
 const bloodGroups = [
@@ -55,8 +57,14 @@ export default function ProfilePage() {
           return;
         }
 
-        setProfile(result.profile);
-        setFormData(result.profile);
+        const updatedProfile = {
+          ...result.profile,
+          phone: result.profile.phone || "",
+          sharePhone: result.profile.sharePhone === true,
+        };
+        
+        setProfile(updatedProfile);
+        setFormData(updatedProfile);
       } catch (error) {
         console.error("Fetching profile failed:", error);
         toast.error("Something went wrong while loading your profile.");
@@ -95,6 +103,8 @@ export default function ProfilePage() {
           district: updatedData.district,
           upazila: updatedData.upazila,
           image: updatedData.image,
+          phone: updatedData.phone,
+          sharePhone: updatedData.sharePhone,
         }),
       }
     );
@@ -468,6 +478,44 @@ export default function ProfilePage() {
                 className="w-full rounded-xl border border-[#EDE5DF] bg-[#FDFBF8] px-4 py-3.5 text-sm text-[#292321] outline-none transition focus:border-[#8E2337] focus:bg-white focus:ring-4 focus:ring-[#8E2337]/5 disabled:cursor-not-allowed disabled:bg-[#F8F6F4] disabled:text-gray-500"
               />
             </div>
+          </div>
+
+          {/* Phone Number */}
+          <div className="my-5">
+            <label className="mb-2 block text-sm font-semibold text-[#514743]">
+              Phone Number
+            </label>
+
+            <input
+              type="tel"
+              value={formData.phone}
+              disabled={!editing}
+              onChange={(e) => handleChange("phone", e.target.value)}
+              placeholder="Enter your phone number"
+              className="w-full rounded-xl border border-[#EDE5DF] bg-[#FDFBF8] px-4 py-3.5 text-sm text-[#292321] outline-none transition focus:border-[#8E2337] focus:bg-white focus:ring-4 focus:ring-[#8E2337]/5 disabled:cursor-not-allowed disabled:bg-[#F8F6F4] disabled:text-gray-500"
+            />
+          </div>
+
+          {/* Phone Sharing */}
+          <div className="flex items-center gap-3 sm:col-span-2">
+            <input
+              id="sharePhone"
+              type="checkbox"
+              checked={formData.sharePhone}
+              disabled={!editing}
+              onChange={(e) =>
+                setFormData((previous) =>
+                  previous
+                    ? { ...previous, sharePhone: e.target.checked }
+                    : previous
+                )
+              }
+              className="h-4 w-4 accent-[#8E2337]"
+            />
+          
+            <label htmlFor="sharePhone" className="text-sm text-[#514743]">
+              Allow other users to see my phone number in donor search results.
+            </label>
           </div>
 
           {editing && (

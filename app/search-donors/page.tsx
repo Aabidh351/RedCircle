@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 type Donor = {
@@ -10,11 +11,22 @@ type Donor = {
   bloodGroup: string;
   district: string;
   upazila: string;
+  phone?: string;
 };
 
 const bloodGroups = [
   "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-",
 ];
+
+const formatWhatsAppNumber = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("0")) return `88${digits}`;
+  if (digits.startsWith("1")) return `880${digits}`;
+
+  return digits;
+};
 
 export default function SearchDonorsPage() {
   const [bloodGroup, setBloodGroup] = useState("");
@@ -282,6 +294,42 @@ export default function SearchDonorsPage() {
             {selectedDonor.upazila}
           </p>
         </div>
+
+        <div className="mt-6 border-t border-gray-200 pt-5">
+  <h3 className="mb-3 font-semibold text-gray-800">
+    Contact Information
+  </h3>
+
+  {selectedDonor.phone ? (
+    <>
+      <p className="mb-4 text-gray-600">
+        Phone: {selectedDonor.phone}
+      </p>
+
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href={`tel:${selectedDonor.phone}`}
+          className="rounded-lg bg-[#8E2337] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#721C2D]"
+        >
+          Call Donor
+        </Link>
+
+        <Link
+          href={`https://wa.me/${formatWhatsAppNumber(selectedDonor.phone)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700"
+        >
+          WhatsApp
+        </Link>
+      </div>
+    </>
+  ) : (
+    <p className="text-sm text-gray-500">
+      This donor has not shared their phone number.
+    </p>
+  )}
+</div>
       </div>
     </div>
   </div>
