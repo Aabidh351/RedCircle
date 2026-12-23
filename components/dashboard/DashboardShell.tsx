@@ -12,6 +12,7 @@ const navigation = {
     { label: "Overview", href: "/dashboard", icon: "▦" },
     { label: "My Requests", href: "/dashboard/my-donation-requests", icon: "♡" },
     { label: "Create Request", href: "/dashboard/create-donation-request", icon: "+" },
+    { label: "Become a Volunteer", href: "/dashboard/become-volunteer", icon: "♥" },
     { label: "My Profile", href: "/dashboard/profile", icon: "♙" },
   ],
   volunteer: [
@@ -22,6 +23,7 @@ const navigation = {
   admin: [
   { label: "Overview", href: "/dashboard", icon: "▦" },
   { label: "All Users", href: "/dashboard/all-users", icon: "♙" },
+  { label: "Volunteer Applications", href: "/dashboard/volunteer-applications", icon: "♙" },
   { label: "All Requests", href: "/dashboard/all-blood-donation-request", icon: "♡" },
   { label: "Funding Transactions", href: "/dashboard/funding-transactions", icon: "৳" },
   { label: "My Profile", href: "/dashboard/profile", icon: "⚙" },
