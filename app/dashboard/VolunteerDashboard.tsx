@@ -9,13 +9,17 @@ import { toast } from "sonner";
 type DashboardStats = {
   totalDonors: number;
   totalRequests: number;
+  pendingRequests: number;
+  inProgressRequests: number;
 };
 
 export default function VolunteerDashboard() {
   const [stats, setStats] = useState<DashboardStats>({
-    totalDonors: 0,
-    totalRequests: 0,
-  });
+  totalDonors: 0,
+  totalRequests: 0,
+  pendingRequests: 0,
+  inProgressRequests: 0,
+});
 
   const [loading, setLoading] = useState(true);
 
@@ -60,25 +64,31 @@ export default function VolunteerDashboard() {
   }, []);
 
   const statistics = [
-    {
-      label: "Total Donors",
-      value: stats.totalDonors,
-      description: "Registered donor accounts",
-      icon: "♙",
-    },
-    {
-      label: "Total Funding",
-      value: "Coming Soon",
-      description: "SSLCommerz integration pending",
-      icon: "৳",
-    },
-    {
-      label: "Total Requests",
-      value: stats.totalRequests,
-      description: "All blood donation requests",
-      icon: "♡",
-    },
-  ];
+  {
+    label: "Total Requests",
+    value: stats.totalRequests,
+    description: "All blood donation requests",
+    icon: "♡",
+  },
+  {
+    label: "Pending Requests",
+    value: stats.pendingRequests,
+    description: "Awaiting donation progress",
+    icon: "◷",
+  },
+  {
+    label: "In-progress Requests",
+    value: stats.inProgressRequests,
+    description: "Currently being handled",
+    icon: "↗",
+  },
+  {
+    label: "Total Donors",
+    value: stats.totalDonors,
+    description: "Registered donor accounts",
+    icon: "♙",
+  },
+];
 
   return (
     <div className="space-y-8">
@@ -99,7 +109,7 @@ export default function VolunteerDashboard() {
       </section>
 
       {/* Statistics */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statistics.map((stat) => (
           <div
             key={stat.label}
