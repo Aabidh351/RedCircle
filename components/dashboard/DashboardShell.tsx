@@ -24,6 +24,7 @@ const navigation = {
   { label: "Overview", href: "/dashboard", icon: "▦" },
   { label: "All Users", href: "/dashboard/all-users", icon: "♙" },
   { label: "Volunteer Applications", href: "/dashboard/volunteer-applications", icon: "♙" },
+  { label: "Contact Messages", href: "/dashboard/contact-messages", icon: "✉" },
   { label: "All Requests", href: "/dashboard/all-blood-donation-request", icon: "♡" },
   { label: "Funding Transactions", href: "/dashboard/funding-transactions", icon: "৳" },
   { label: "My Profile", href: "/dashboard/profile", icon: "⚙" },

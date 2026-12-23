@@ -1,6 +1,20 @@
 import Link from "next/link";
 
-export default function FeaturedRequests() {
+export default async function FeaturedRequests() {
+    let requests = [];
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/donation-requests`
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+      requests = (data.requests || []).slice(0, 3);
+    }
+  } catch (error) {
+    console.error("Failed to fetch featured requests:", error);
+  }
   return (
     <section className="bg-white px-5 py-15 md:py-20 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
@@ -46,9 +60,65 @@ export default function FeaturedRequests() {
             </svg>
           </div>
 
-          <h3 className="mt-5 text-lg font-semibold text-[#292321]">
-            Donation requests will appear here
-          </h3>
+          {requests.length > 0 ? (
+  <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {requests.map((request: any) => (
+      <div
+        key={request._id}
+        className="rounded-2xl border border-[#E5D8D2] bg-[#FDFBF8] p-6 shadow-sm"
+      >
+        <div className="flex items-center justify-between">
+          <span className="rounded-full bg-[#F5E5E8] px-3 py-1 text-sm font-semibold text-[#8E2337]">
+            {request.bloodGroup}
+          </span>
+
+          <span className="text-xs font-medium capitalize text-gray-500">
+            {request.status}
+          </span>
+        </div>
+
+        <h3 className="mt-5 text-lg font-semibold text-[#292524]">
+          {request.recipientName}
+        </h3>
+
+        <p className="mt-2 text-sm text-gray-600">
+          {request.hospitalName}
+        </p>
+
+        <p className="mt-1 text-sm text-gray-600">
+          {request.upazila}, {request.district}
+        </p>
+
+        <div className="mt-4 border-t border-[#E5D8D2] pt-4 text-sm text-gray-600">
+          <p>
+            <span className="font-medium">Date:</span>{" "}
+            {request.donationDate}
+          </p>
+          <p className="mt-1">
+            <span className="font-medium">Time:</span>{" "}
+            {request.donationTime}
+          </p>
+        </div>
+
+        <Link
+  href={`/donation-requests/${request._id}`}
+  className="mt-5 inline-block font-semibold text-[#8E2337] hover:text-[#731B2C]"
+>
+  View details →
+</Link>
+      </div>
+    ))}
+  </div>
+) : (
+  <div className="mt-10 rounded-2xl border border-dashed border-[#E5D8D2] bg-[#FDFBF8] px-6 py-14 text-center">
+    <h3 className="text-lg font-semibold text-[#292524]">
+      No donation requests available
+    </h3>
+    <p className="mt-2 text-sm text-gray-600">
+      New donation requests will appear here when someone needs help.
+    </p>
+  </div>
+)}
 
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#817670]">
             Once requests are available, you&apos;ll be able to explore people
