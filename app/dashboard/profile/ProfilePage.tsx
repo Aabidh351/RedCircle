@@ -273,7 +273,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="px-6 pb-14 sm:px-10">
+        <div className="px-6 pb-2 md:pb-14 sm:px-10">
 <div className="relative z-10 -mt-12 pb-5 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end">
               <div className="relative">
                 {avatar ? (
@@ -296,7 +296,7 @@ export default function ProfilePage() {
                 </span>
               </div>
 
-              <div className="relative z-10 translate-y-16 pb-1 text-center sm:translate-y-16 sm:text-left">
+              <div className="relative z-10 md:translate-y-16 pb-1 text-center sm:translate-y-16 sm:text-left">
   <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8E2337]">
     Your RedCircle Account
   </p>

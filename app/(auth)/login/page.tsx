@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-[#F7F3EF] px-5 py-12">
-      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-lg lg:grid-cols-2">
+    <main className="min-h-[80vh] md:min-h-screen bg-[#F7F3EF] px-5 py-12">
+      <div className="mx-auto grid md:min-h-[calc(100vh-6rem)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-lg lg:grid-cols-2">
 
         {/* Left Side */}
-        <section className="hidden flex-col justify-center bg-[#8E2337] p-12 text-white lg:flex">
+        <section className="hidden flex-col justify-center bg-[#8E2337] p-12 text-white md:flex">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
             Every drop connects a life
           </p>

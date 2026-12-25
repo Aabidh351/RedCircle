@@ -25,7 +25,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#241C1D] text-white">
       <div className="mx-auto max-w-7xl px-5 pb-8 pt-8 md:pt-16 sm:px-8 lg:px-10">
-        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-[1.5fr_1fr_1fr]">
           {/* Brand */}
           <div>
             <Link href="/" className="inline-block">
